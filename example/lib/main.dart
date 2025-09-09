@@ -10,6 +10,7 @@ import 'graphs/bar_chart.dart';
 import 'graphs/bubble_chart.dart';
 import 'graphs/dual_axis_chart.dart';
 import 'graphs/export_demo.dart';
+import 'graphs/geometry_callback_test.dart';
 import 'graphs/grouped_bar.dart';
 import 'graphs/heatmap_chart.dart';
 import 'graphs/horizontal_bar_chart.dart';
@@ -117,7 +118,7 @@ class _ExampleHomeState extends State<ExampleHome>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 16, vsync: this);
+    _tabController = TabController(length: 17, vsync: this);
     _fabAnimationController = AnimationController(
       duration: const Duration(milliseconds: 300),
       vsync: this,
@@ -728,6 +729,7 @@ class _ExampleHomeState extends State<ExampleHome>
             Tab(text: 'Contributions'), // New contributions heatmap tab
             Tab(text: 'Multi-Series'), // New multi-series line chart tab
             Tab(text: 'Export'), // New export tab
+            Tab(text: 'Geometry'), // New geometry callback test tab
           ],
         ),
       ),
@@ -954,6 +956,19 @@ class _ExampleHomeState extends State<ExampleHome>
                         'Scalability', '∞', 'Infinite Zoom', Colors.green),
                     _buildStatsCard(
                         'File Size', 'Small', 'Compact', Colors.purple),
+                  ],
+                ),
+                _buildChartPage(
+                  'Geometry Callback Test',
+                  'Test precise geometry calculation for overlays, goal lines, and annotations',
+                  const GeometryCallbackTest(),
+                  [
+                    _buildStatsCard('Precision', 'Pixel Perfect',
+                        'Exact Positioning', Colors.red),
+                    _buildStatsCard(
+                        'Goal Lines', 'Dynamic', 'Real-time', Colors.orange),
+                    _buildStatsCard(
+                        'Annotations', 'Smart', 'Context Aware', Colors.green),
                   ],
                 ),
               ],

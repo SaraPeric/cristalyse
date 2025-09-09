@@ -4,6 +4,7 @@ import '../export/chart_export.dart';
 import '../interaction/chart_interactions.dart';
 import '../themes/chart_theme.dart';
 import '../widgets/animated_chart_widget.dart';
+import 'chart_geometry.dart';
 import 'geometry.dart';
 import 'label_formatter.dart';
 import 'scale.dart';
@@ -46,6 +47,9 @@ class CristalyseChart {
 
   /// Interaction configuration
   ChartInteraction _interaction = ChartInteraction.none;
+
+  /// Geometry callback for overlays
+  Function(ChartGeometry)? _onGeometryCalculated;
 
   /// Set the data source for the chart
   ///
@@ -539,6 +543,12 @@ class CristalyseChart {
     return this;
   }
 
+  /// Set geometry callback for overlays
+  CristalyseChart geometryCallback(Function(ChartGeometry) callback) {
+    _onGeometryCalculated = callback;
+    return this;
+  }
+
   /// Quick tooltip setup for common cases
   ///
   /// Example:
@@ -656,6 +666,8 @@ class CristalyseChart {
 
   /// Build the chart widget
   Widget build() {
+    print('🔍 DEBUG: BUILD CHART');
+
     return AnimatedCristalyseChartWidget(
       data: _data,
       xColumn: _xColumn,
@@ -679,6 +691,7 @@ class CristalyseChart {
       animationCurve: _animationCurve,
       coordFlipped: _coordFlipped,
       interaction: _interaction,
+      onGeometryCalculated: _onGeometryCalculated,
     );
   }
 }
