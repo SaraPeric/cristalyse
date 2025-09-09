@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
+import '../core/chart_geometry.dart';
 import '../core/geometry.dart';
 import '../core/scale.dart';
 import '../core/util/helper.dart';
@@ -36,6 +37,7 @@ class AnimatedCristalyseChartWidget extends StatefulWidget {
   final Curve animationCurve;
   final bool coordFlipped;
   final ChartInteraction interaction;
+  final Function(ChartGeometry)? onGeometryCalculated;
 
   const AnimatedCristalyseChartWidget({
     super.key,
@@ -61,6 +63,7 @@ class AnimatedCristalyseChartWidget extends StatefulWidget {
     this.animationCurve = Curves.easeInOut,
     this.coordFlipped = false,
     this.interaction = ChartInteraction.none,
+    this.onGeometryCalculated,
   });
 
   @override
@@ -424,6 +427,59 @@ class _AnimatedCristalyseChartWidgetState
     );
   }
 
+  /// Calculate chart geometry for overlays
+  ChartGeometry _calculateGeometry(Size size, Rect plotArea) {
+    // Calculate scales
+    double xScale = 1.0;
+    double yScale = 1.0;
+    double yMin = 0.0;
+    double yMax = 1.0;
+
+    if (widget.xScale != null && widget.data.isNotEmpty) {
+      final xDomain = widget.xScale!.domain;
+      if (xDomain.isNotEmpty) {
+        xScale = plotArea.width / (xDomain.length - 1);
+      }
+    }
+
+    if (widget.yScale != null) {
+      final yDomain = widget.yScale!.domain;
+      print('🔍 Y Scale Debug:');
+      print('  Y Scale Domain: $yDomain');
+      print('  Y Scale Type: ${widget.yScale.runtimeType}');
+
+      if (yDomain.isNotEmpty) {
+        yMin = yDomain.first;
+        yMax = yDomain.last;
+        yScale = plotArea.height / (yMax - yMin);
+        print('  Using domain: $yMin - $yMax');
+      } else {
+        // Fallback to min/max if domain is empty and it's a LinearScale
+        if (widget.yScale is LinearScale) {
+          final linearScale = widget.yScale as LinearScale;
+          yMin = linearScale.min ?? 0.0;
+          yMax = linearScale.max ?? 3.0; // Use 3.0 instead of 1.0
+          yScale = plotArea.height / (yMax - yMin);
+          print('  Using LinearScale min/max: $yMin - $yMax');
+        } else {
+          yMin = 0.0;
+          yMax = 3.0; // Use 3.0 instead of 1.0
+          yScale = plotArea.height / 3.0;
+          print('  Using default min/max: $yMin - $yMax');
+        }
+      }
+    }
+
+    return ChartGeometry(
+      chartSize: size,
+      plotArea: plotArea,
+      xScale: xScale,
+      yScale: yScale,
+      yMin: yMin,
+      yMax: yMax,
+    );
+  }
+
   Widget _buildInteractiveChart(BuildContext context, Size size) {
     final animationValue = _animation.value;
     if (!animationValue.isFinite || animationValue.isNaN) {
@@ -455,6 +511,14 @@ class _AnimatedCristalyseChartWidgetState
       size.width - widget.theme.padding.left - rightPadding,
       size.height - widget.theme.padding.vertical,
     );
+
+    // Calculate and provide geometry information for overlays
+    if (widget.onGeometryCalculated != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final geometry = _calculateGeometry(size, plotArea);
+        widget.onGeometryCalculated!(geometry);
+      });
+    }
 
     final chartPainter = chartPainterAnimated(
         widget: widget,

@@ -402,8 +402,8 @@ class _ChartPainter extends CustomPainter {
 
     // Y axis
     canvas.drawLine(
-      Offset(plotArea.left, plotArea.top),
-      Offset(plotArea.left, plotArea.bottom),
+      Offset(plotArea.right, plotArea.top),
+      Offset(plotArea.right, plotArea.bottom),
       paint,
     );
 
@@ -426,7 +426,7 @@ class _ChartPainter extends CustomPainter {
       _drawText(
         canvas,
         _formatNumber(tick),
-        Offset(plotArea.left - 40, y - 6),
+        Offset(plotArea.right + 20, y - 6),
         theme.axisTextStyle,
       );
     }

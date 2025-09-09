@@ -1,6 +1,7 @@
 library;
 
 export 'src/core/chart.dart';
+export 'src/core/chart_geometry.dart';
 export 'src/core/geometry.dart';
 export 'src/core/label_formatter.dart';
 export 'src/core/scale.dart';

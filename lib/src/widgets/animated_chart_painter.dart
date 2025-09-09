@@ -1681,21 +1681,21 @@ class AnimatedChartPainter extends CustomPainter {
       paint,
     );
 
-    // Draw primary Y-axis (left)
+    // Draw primary Y-axis (right)
     canvas.drawLine(
-      Offset(plotArea.left, plotArea.top),
-      Offset(plotArea.left, plotArea.bottom),
+      Offset(plotArea.right, plotArea.top),
+      Offset(plotArea.right, plotArea.bottom),
       paint,
     );
 
-    // Draw secondary Y-axis (right) if exists
-    if (y2Scale != null) {
-      canvas.drawLine(
-        Offset(plotArea.right, plotArea.top),
-        Offset(plotArea.right, plotArea.bottom),
-        paint,
-      );
-    }
+    // Draw secondary Y-axis (left) if exists - disabled since primary is now on right
+    // if (y2Scale != null) {
+    //   canvas.drawLine(
+    //     Offset(plotArea.right, plotArea.top),
+    //     Offset(plotArea.right, plotArea.bottom),
+    //     paint,
+    //   );
+    // }
 
     // X-axis labels
     final xTicks = xScale.getTicks(5);
@@ -1728,7 +1728,7 @@ class AnimatedChartPainter extends CustomPainter {
       );
     }
 
-    // Primary Y-axis labels (left)
+    // Primary Y-axis labels (right)
     final yTicks = yScale.getTicks(5);
     for (final tick in yTicks) {
       // Use bandCenter for OrdinalScale to center ticks on bars (for horizontal bar charts)
@@ -1738,8 +1738,8 @@ class AnimatedChartPainter extends CustomPainter {
               ? (yScale as OrdinalScale).bandCenter(tick)
               : yScale.scale(tick));
       canvas.drawLine(
-        Offset(plotArea.left - theme.axisWidth * 2, pos),
-        Offset(plotArea.left, pos),
+        Offset(plotArea.right, pos),
+        Offset(plotArea.right + theme.axisWidth * 2, pos),
         paint,
       );
 
@@ -1747,52 +1747,53 @@ class AnimatedChartPainter extends CustomPainter {
       final textPainter = TextPainter(
         text: TextSpan(text: label, style: axisLabelStyle),
         textDirection: TextDirection.ltr,
-        textAlign: TextAlign.right,
+        textAlign: TextAlign.left,
       );
-      textPainter.layout(minWidth: 0, maxWidth: plotArea.left - 16);
+      textPainter.layout(
+          minWidth: 0, maxWidth: size.width - plotArea.right - 16);
       textPainter.paint(
         canvas,
         Offset(
-          plotArea.left - textPainter.width - theme.axisWidth * 2 - 8,
+          plotArea.right + theme.axisWidth * 2 + 8,
           pos - textPainter.height / 2,
         ),
       );
     }
 
-    // Secondary Y-axis labels (right)
-    if (y2Scale != null) {
-      final y2Ticks = y2Scale.getTicks(5);
-      for (final tick in y2Ticks) {
-        final pos = plotArea.top + y2Scale.scale(tick);
-        canvas.drawLine(
-          Offset(plotArea.right, pos),
-          Offset(plotArea.right + theme.axisWidth * 2, pos),
-          paint,
-        );
-
-        final label = y2Scale.formatLabel(tick);
-        final textPainter = TextPainter(
-          text: TextSpan(
-            text: label,
-            style: axisLabelStyle.copyWith(
-              color: theme.colorPalette.length > 1
-                  ? theme.colorPalette[1]
-                  : theme.axisColor,
-            ),
-          ),
-          textDirection: TextDirection.ltr,
-          textAlign: TextAlign.left,
-        );
-        textPainter.layout();
-        textPainter.paint(
-          canvas,
-          Offset(
-            plotArea.right + theme.axisWidth * 2 + 8,
-            pos - textPainter.height / 2,
-          ),
-        );
-      }
-    }
+    // Secondary Y-axis labels (disabled since primary is now on right)
+    // if (y2Scale != null) {
+    //   final y2Ticks = y2Scale.getTicks(5);
+    //   for (final tick in y2Ticks) {
+    //     final pos = plotArea.top + y2Scale.scale(tick);
+    //     canvas.drawLine(
+    //       Offset(plotArea.right, pos),
+    //       Offset(plotArea.right + theme.axisWidth * 2, pos),
+    //       paint,
+    //     );
+    //
+    //     final label = y2Scale.formatLabel(tick);
+    //     final textPainter = TextPainter(
+    //       text: TextSpan(
+    //         text: label,
+    //         style: axisLabelStyle.copyWith(
+    //           color: theme.colorPalette.length > 1
+    //               ? theme.colorPalette[1]
+    //               : theme.axisColor,
+    //         ),
+    //       ),
+    //       textDirection: TextDirection.ltr,
+    //       textAlign: TextAlign.left,
+    //     );
+    //     textPainter.layout();
+    //     textPainter.paint(
+    //       canvas,
+    //       Offset(
+    //         plotArea.right + theme.axisWidth * 2 + 8,
+    //         pos - textPainter.height / 2,
+    //       ),
+    //     );
+    //   }
+    // }
   }
 
   void _drawPieAnimated(
@@ -2321,7 +2322,7 @@ class AnimatedChartPainter extends CustomPainter {
       );
     }
 
-    // Draw Y-axis labels (left)
+    // Draw Y-axis labels (right)
     for (int yi = 0; yi < yValues.length; yi++) {
       final yVal = yValues[yi];
       final centerY = plotArea.top +
@@ -2333,13 +2334,14 @@ class AnimatedChartPainter extends CustomPainter {
       final textPainter = TextPainter(
         text: TextSpan(text: label, style: axisLabelStyle),
         textDirection: TextDirection.ltr,
-        textAlign: TextAlign.right,
+        textAlign: TextAlign.left,
       );
-      textPainter.layout(minWidth: 0, maxWidth: plotArea.left - 16);
+      textPainter.layout(
+          minWidth: 0, maxWidth: size.width - plotArea.right - 16);
       textPainter.paint(
         canvas,
         Offset(
-          plotArea.left - textPainter.width - 8,
+          plotArea.right + 8,
           centerY - textPainter.height / 2,
         ),
       );
